@@ -10,6 +10,7 @@ class TaskCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final idxColor = task.createdAt.millisecondsSinceEpoch % 2;
+
     return Dismissible(
       key: Key(task.id),
       direction: DismissDirection.endToStart,
@@ -25,29 +26,27 @@ class TaskCard extends ConsumerWidget {
       ),
       onDismissed: (_) async {
         await ref.read(taskProvider.notifier).deleteTask(task.id);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Task deleted')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Task deleted')));
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: idxColor == 0
-              ? const Color(0xFFE3F2FD)
-              : const Color(0xFFE8EAF6),
-          borderRadius: BorderRadius.circular(22),
+          color: idxColor == 0 ? const Color(0xFFEEF7FF) : const Color(0xFFF0F3FA),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: const [
             BoxShadow(
-              blurRadius: 10,
-              spreadRadius: 1,
-              color: Color(0x16000000),
+              color: Colors.black12,
+              blurRadius: 12,
+              offset: Offset(0, 6),
             ),
           ],
         ),
         child: Row(
           children: [
+            // Toggle task completion
             GestureDetector(
               onTap: () async =>
                   await ref.read(taskProvider.notifier).toggleTask(task.id),
@@ -55,8 +54,8 @@ class TaskCard extends ConsumerWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black12, width: 1.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.black12, width: 1.5),
                   color: task.isDone ? const Color(0xFF6C63FF) : Colors.white,
                 ),
                 child: task.isDone
@@ -64,7 +63,10 @@ class TaskCard extends ConsumerWidget {
                     : null,
               ),
             ),
+
             const SizedBox(width: 16),
+
+            // Task title & date
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,49 +89,49 @@ class TaskCard extends ConsumerWidget {
                 ],
               ),
             ),
+
+            // Edit button
+            IconButton(
+              onPressed: () {
+                final controller = TextEditingController(text: task.title);
+                showDialog(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Edit Task'),
+                    content: TextField(
+                      controller: controller,
+                      decoration: const InputDecoration(labelText: 'Task Title'),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('Cancel'),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final newTitle = controller.text.trim();
+                          if (newTitle.isNotEmpty) {
+                            await ref
+                                .read(taskProvider.notifier)
+                                .updateTask(task.id, newTitle);
+                          }
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+              icon: const Icon(Icons.edit, color: Colors.blueAccent),
+            ),
+
+            // Delete button
             IconButton(
               onPressed: () async {
                 await ref.read(taskProvider.notifier).deleteTask(task.id);
               },
               icon: const Icon(Icons.delete, color: Colors.redAccent),
-            ),
-            IconButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) {
-                    final controller =
-                        TextEditingController(text: task.title);
-                    return AlertDialog(
-                      title: const Text('Edit Task'),
-                      content: TextField(
-                        controller: controller,
-                        decoration:
-                            const InputDecoration(labelText: 'Task Title'),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Cancel'),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            final newTitle = controller.text.trim();
-                            if (newTitle.isNotEmpty) {
-                              await ref
-                                  .read(taskProvider.notifier)
-                                  .updateTask(task.id, newTitle);
-                            }
-                            Navigator.pop(ctx);
-                          },
-                          child: const Text('Save'),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-              icon: const Icon(Icons.edit, color: Colors.blueAccent),
             ),
           ],
         ),
