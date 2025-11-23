@@ -14,3 +14,20 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Screenshots
+
+### Create Account
+![Create Account](screenshots/create_account.png)
+
+### Welcome Back (Login)
+![Welcome Back](screenshots/login.png)
+
+### My Tasks
+![My Tasks](screenshots/my_tasks.png)
+
+### Add New Task
+![Add New Task](screenshots/add_task.png)
+
+### Clear All Tasks
+![Clear All Tasks](screenshots/clear_tasks.png)
