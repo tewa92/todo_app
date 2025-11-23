@@ -7,65 +7,63 @@ class TaskRepository {
   TaskRepository._();
   static final TaskRepository instance = TaskRepository._();
 
-  static const _prefsKey = 'todo_tasks_v1';
-
-  final List<Task> _tasks = [];
   SharedPreferences? _prefs;
+  final List<Task> _tasks = [];
+
   final _saveLock = Object();
 
   List<Task> get tasks => List.unmodifiable(_tasks);
 
-  Future<void> init() async {
+  Future<void> init(String? userEmail) async {
     _prefs = await SharedPreferences.getInstance();
-    final raw = _prefs!.getStringList(_prefsKey);
+    await loadTasks(userEmail);
+  }
+
+  String _getPrefsKey(String email) => 'todo_tasks_v1_$email';
+
+  Future<void> loadTasks(String? email) async {
+    _tasks.clear();
+    if (email == null) return;
+    final raw = _prefs!.getStringList(_getPrefsKey(email));
     if (raw != null) {
-      _tasks
-        ..clear()
-        ..addAll(
-          raw.map((e) {
-            try {
-              return Task.fromJson(e);
-            } catch (_) {
-              return null;
-            }
-          }).whereType<Task>(),
-        );
+      _tasks.addAll(
+        raw.map((e) {
+          try {
+            return Task.fromJson(e);
+          } catch (_) {
+            return null;
+          }
+        }).whereType<Task>(),
+      );
     }
   }
 
-Future<void> _save() async {
-  if (_prefs == null) throw StateError('Repository not initialized');
-
-  final encoded = _tasks.map((t) => t.toJson()).toList();
-
-  await _prefs!.setStringList(_prefsKey, encoded);
-}
-
-
-
-  Future<void> add(Task task) async {
-    _tasks.add(task);
-    await _save();
+  Future<void> _save(String email) async {
+    if (_prefs == null || email == null) return;
+    final encoded = _tasks.map((t) => t.toJson()).toList();
+    await _prefs!.setStringList(_getPrefsKey(email), encoded);
   }
 
-  Future<void> update(Task task) async {
-    // why do we use "task" instead of id? answer: because we need the whole updated task object
+  Future<void> add(Task task, String email) async {
+    _tasks.add(task);
+    await _save(email);
+  }
+
+  Future<void> update(Task task, String email) async {
     final idx = _tasks.indexWhere((t) => t.id == task.id);
     if (idx != -1) {
-      // what do we mean by -1 here? answer: not found
       _tasks[idx] = task;
-      await _save();
+      await _save(email);
     }
   }
 
-  Future<void> delete(String id) async {
-    // why do we use "id" instead of task? answer: to avoid passing the whole object when only the id is needed
+  Future<void> delete(String id, String email) async {
     _tasks.removeWhere((t) => t.id == id);
-    await _save();
+    await _save(email);
   }
 
-  Future<void> clearAll() async {
+  Future<void> clearAll(String email) async {
     _tasks.clear();
-    await _save();
+    await _save(email);
   }
 }

@@ -12,7 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize the singleton repository(loads saved tasks from persistent storage
-  await TaskRepository.instance.init();
+  await TaskRepository.instance.init(AuthRepository.instance.currentUser?.email);
   await AuthRepository.instance.init();
   runApp(const ProviderScope(child:  App()));
 }
